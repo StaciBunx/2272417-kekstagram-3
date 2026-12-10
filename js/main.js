@@ -1,4 +1,6 @@
-import { createPhotos, OBJECT_QNT } from './generators.js';
+import { renderPictures } from './render.js';
+import { createPhotos, OBJECT_QNT } from './data.js';
 
-// Сборка
-createPhotos(OBJECT_QNT);
+const picturesContainer = document.querySelector('.pictures');
+
+renderPictures(createPhotos(OBJECT_QNT), picturesContainer);
