@@ -1,11 +1,13 @@
 import { isEscapeKey } from './util.js';
 
+const AVATAR_WIDTH = 35;
+const AVATAR_HEIGHT = 35;
+
 const bigPicture = document.querySelector('.big-picture');
-const bigPictureCloseElement = bigPicture.querySelector('.big-picture__cancel');
+const bigPictureCloseButton = bigPicture.querySelector('.big-picture__cancel');
 const commentsList = bigPicture.querySelector('.social__comments');
 const commentsCount = bigPicture.querySelector('.social__comment-count');
 const commentsLoader = bigPicture.querySelector('.comments-loader');
-
 
 let renderedPhotos = [];
 
@@ -16,8 +18,8 @@ const createComment = ({ avatar, name, message }) => {
   img.className = 'social__picture';
   img.src = avatar;
   img.alt = `Аватар комментатора ${name}`;
-  img.width = 35;
-  img.height = 35;
+  img.width = AVATAR_WIDTH;
+  img.height = AVATAR_HEIGHT;
   const p = document.createElement('p');
   p.className = 'social__text';
   p.textContent = message;
@@ -45,46 +47,47 @@ const createBigPicture = (photo) => {
   renderComments(photo.comments);
 };
 
-function onEscKeydown (evt) {
-  if (isEscapeKey(evt)) {
-    closeBigPicture();
-  }
-}
+const openBigPicture = () => {
+  bigPicture.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  commentsCount.classList.add('hidden');
+  commentsLoader.classList.add('hidden');
+  document.addEventListener('keydown', onDocumentKeydown);
+};
 
 function closeBigPicture () {
   bigPicture.classList.add('hidden');
   document.body.classList.remove('modal-open');
   commentsCount.classList.remove('hidden');
   commentsLoader.classList.remove('hidden');
-  document.removeEventListener('keydown', onEscKeydown);
+  document.removeEventListener('keydown', onDocumentKeydown);
 }
 
-const openBigPicture = () => {
-  bigPicture.classList.remove('hidden');
-  document.body.classList.add('modal-open');
-  commentsCount.classList.add('hidden');
-  commentsLoader.classList.add('hidden');
-  document.addEventListener('keydown', onEscKeydown);
-};
+function onDocumentKeydown (evt) {
+  if (isEscapeKey(evt)) {
+    closeBigPicture();
+  }
+}
 
-const onPictureElementClick = (evt) => {
-  const pictureElement = evt.target.closest('.picture');
-  if (!pictureElement) {
+const onCloseButtonClick = () => {
+  closeBigPicture();
+};
+const onPictureClick = (evt) => {
+  const picture = evt.target.closest('.picture');
+  if (!picture) {
     return;
   }
   evt.preventDefault();
-
-  const id = Number(pictureElement.dataset.id);
-  const foundPhoto = renderedPhotos.find((p) => p.id === id);
-
+  const id = Number(picture.dataset.id);
+  const foundPhoto = renderedPhotos.find((photo) => photo.id === id);
   createBigPicture(foundPhoto);
   openBigPicture();
 };
 
 const renderBigPicture = (photos, container) => {
   renderedPhotos = photos;
-  container.addEventListener('click', onPictureElementClick);
-  bigPictureCloseElement.addEventListener('click', closeBigPicture);
+  container.addEventListener('click', onPictureClick);
+  bigPictureCloseButton.addEventListener('click', onCloseButtonClick);
 };
 
 export { renderBigPicture };

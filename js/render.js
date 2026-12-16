@@ -1,27 +1,21 @@
 
 const pictureTemplate = document.querySelector('#picture').content;
 
-const createPicture = ({ url, description, likes, comments }) => {
+const createPicture = ({ id, url, description, likes, comments }) => {
   const fragment = pictureTemplate.cloneNode(true);
-  const pictureElement = fragment.querySelector('.picture');
-
-  const img = pictureElement.querySelector('.picture__img');
+  const picture = fragment.querySelector('.picture');
+  const img = picture.querySelector('.picture__img');
   img.src = url;
   img.alt = description;
-  pictureElement.querySelector('.picture__comments').textContent = comments.length;
-  pictureElement.querySelector('.picture__likes').textContent = likes;
-
-  return pictureElement;
+  picture.querySelector('.picture__comments').textContent = comments.length;
+  picture.querySelector('.picture__likes').textContent = likes;
+  picture.dataset.id = id;
+  return picture;
 };
 
 const renderPictures = (photosData, container) => {
   const fragment = document.createDocumentFragment();
-  photosData.forEach((photo) => {
-    const picture = createPicture(photo);
-    picture.dataset.id = photo.id;
-    fragment.appendChild(picture);
-  }
-  );
+  photosData.forEach((photo) => fragment.appendChild(createPicture(photo)));
   container.appendChild(fragment);
 };
 
